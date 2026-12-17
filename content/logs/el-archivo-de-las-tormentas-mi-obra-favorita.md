@@ -2,7 +2,7 @@
 title: El Archivo de las Tormentas, mi obra favorita y por que deberías leerla
 type: log
 status: semilla
-tags: [software]
+tags: [literatura]
 created: 2026-11-10
 updated: 2026-11-10
 summary: Una saga donde las ideas hablan y las virtudes te vuelven alguien mejor.

@@ -1,10 +1,10 @@
 ---
-title: Por que la grandeza no puede ser planeada, Una joya sin traducir
+title: Por que la grandeza no puede ser planeada. Una joya sin traducir
 type: log
 status: semilla
-tags: [software]
+tags: [software, literatura]
 created: 2026-10-12
-updated: 2026-10-12
+updated: 2026-12-17
 summary: Un libro que demuestra como el camino recto hacia la meta no siempre es el mejor.
 ---
 
@@ -20,21 +20,11 @@ En el año 2007 se comenzo el experimento Picbreeder el cual consiste de una pá
 
 Aliens, coches y pinturas abstractas son algunas de las cosas que en conjunto todos los participantes lograron crear a base de evolucionar imágenes mirando las opciones que tenían en frente en vez de tratar de navegar hasta un objetivo. La portada del mismo libro es una de estas creaciones, una mariposa creada sin buscarla.
 
-Imagina que estás en el medio de un lago parado sobre una roca, tu objetivo es llegar a la orilla más cercana. Puedes ver claramente la orilla y también todas las demás piedras que forman un camino hasta tu meta. Si lo piensas así es como solemos imaginar nuestra vida, estudiar una carrera, graduarse, conseguir un trabajo, casarse y tener hijos, específicamente en ese orden. Por desgracia así no es como sucede, imagina que todo el lago está repleto de una niebla espesa, tan densa que apenas puedes ver las rocas que están a un salto de distancia. Tu meta es la misma pero ahora no sabes el camino.
+## La metáfora de las rocas
 
+Imagina que estás en el medio de un lago parado sobre una roca, tu objetivo es llegar a la orilla más cercana. Puedes ver claramente la orilla y también todas las demás piedras que forman un camino hasta tu meta. Si lo piensas así es como solemos imaginar nuestra vida, estudiar una carrera, graduarse, conseguir un trabajo, casarse y tener hijos, específicamente en ese orden. Por desgracia así no es como sucede.
 
-
-
-
-
-La premisa que el libro plantea es la siguiente: El mundo gira entorno a objetivos, estos deciden a que proyectos científicos se financian por encima de otros, si apruebas o no una materia de la escuela o si es rentable continuar con un emprendimiento. Las personas tenemos una fijación con clasificar todo lo posible, si algo es medible entonces entonces podemos entenderlo, de cierta forma nos reconforta. SI sabemos que para llegar a C primero necesitar haber pasado por B pero tu estás en A eso quiere decir que ya tienes un camino. Sabes por donde ir en vez de estar dando vueltas.
-
-Pero que tal si ese no es el mejor camino? Que pasaría si el camino es tan largo o difuso que entre el punto A y C no hay nada? El libro lo ejemplifica con una situación poco común.
-
-> [!aparte]
-> Imagina que viajas al pasado 500 años y tu objetivo sea crear una computadora. Por donde empezarías? Pues necesitarías electricidad claramente, luego transistores y luego todos los componentes increíblemente complejos que componen una computadora moderna.
-> ¿Y que hay de los tubos de vacío?
-> Si si, los tubos de vacío que Alan Turing utilizó para construir la primera computadora programable del mundo. 
+Ahora imagina que todo el lago está repleto de una niebla espesa, tan densa que apenas puedes ver las rocas que están a un salto de distancia. Tu meta es la misma pero ahora no sabes el camino.
 
 ## La receta de la grandeza
 

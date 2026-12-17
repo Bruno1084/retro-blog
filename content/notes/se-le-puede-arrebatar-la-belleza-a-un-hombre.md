@@ -4,38 +4,28 @@ type: nota
 status: arbol
 tags: [literatura]
 created: 2026-10-30
-updated: 2026-11-10
+updated: 2026-12-17
 summary: ¿En que punto dejas de apreciar el mundo?
 ---
 
-Hay una pequeña historia contenida dentro de la saga El Archivo de las Tormentas escrito por Brandon Sanderson. La misma es un fragmento extraido del segundo libro titulado "Palabras Radiantes".
+Hay una pequeña historia contenida dentro de *Palabras Radiantes*, el segundo libro de la saga *[[el-archivo-de-las-tormentas-mi-obra-favorita|El Archivo de las Tormentas]]* escrita por Brandon Sanderson. Es una historia muy corta, que no tiene importancia en la trama principal, podrías saltearla y no perderías nada. Y aun así a casi año un año de haber terminado el libro sigo dándole vueltas.
 
-Si bien desconozco la fecha exacta, hace más de un año desde que empecé y terminé ese libro y sin embargo continuo dándole vueltas de vez en cuando. El mismo pensamiento surge mientras hago alguna actividad cotidiana, lavar platos, limpiar, cocinar. Otras veces la misma cuestión parece cada que estoy teniendo un mal día.
+## La parábola
 
-> [!aparte]
-> "¿Se le puede arrebatar la belleza a un hombre?"
+La historia aparece en el capítulo 45 titulado *Middlefest*. Es un flashback de Shallan, relata una festividad, mientras ella trata de mantener unida a su familia. Entrando al final del capítulo se encuentra con Hoid, quien va disfrazado de mensajero. Este le cuenta una historia
 
-Visto así no tiene mucho espacio para reflexionar, menos para dedicarle semejante cantidad de tiempo a un relato que en perspectiva no tiene influencia en la historia principal. Voy a dar una versión resumida, la parábola en si no tiene un nombre oficial.
+>Dos ciegos esperan el fin de una era sentados en el acantilado más alto del mundo, frente a un paisaje que ninguno de los dos puede ver. El primero pregunta si a un hombre se le puede arrebatar la belleza. El segundo, que perdió la vista en un accidente cuando era chico, responde que a él se la arrebataron: ya ni siquiera la recuerda, y cada noche reza para volver a ver.
+>
+>El primero no está de acuerdo. Todavía puede escuchar música. Puede recorrer una escultura con las manos, disfrutar el plato de un buen cocinero, conocer la belleza de una mujer por su voz y por cómo piensa. El segundo le va concediendo cada ejemplo, a regañadientes. Entonces cambia de estrategia y empieza a quitarle cosas: ¿y si además fueras sordo? ¿Y si no tuvieras tacto, ni gusto, ni olfato? ¿Y si lo único que conocieras fuera el dolor? Ahí, dice, ya no quedaría belleza. Se le puede arrebatar a un hombre.
 
-// Resumen de la parábola
+La historia termina ahí, con el pesimista teniendo la última palabra. Hoid pregunta a Shallan que opina. Ella, en cambio, responde con otra pregunta: ¿El dolor es siempre igual o cambia con el tiempo?. Hoid responde que si cambia. Entonces ella responde que entonces, para ese hombre, la belleza estaría en los momentos en que el dolor afloja.
 
-Ahora que tenemos la misma información quiero dar mi interpretación, o al menos recolectar todos los pensamientos incompletos que ban pasando cada vez que recuerdo esta historia.
+## Mi interpretación
 
-En el relato los dos hombres charlan sobre si los sentidos son algo necesario para apreciar la belleza del mundo. Una persona ciega puede sentir la música eso está claro ¿Pero una persona que ha quedado ciega y sorda? Ahí está el punto al que interto darle forma "ha quedado" no "ha nacido" esto es importante, la perdida de un sentido, algo que moldea tu capacidad de percibir la realidad a tu alrededor, viene acompañado de una inmensa cantidad de sufrimiento, de pérdida.
+Durante mucho tiempo pensé que la pregunta importante era la del segundo ciego. Fíjate que él no nació ciego: quedó ciego. No habla de algo que nunca tuvo, sino de algo que le sacaron, y cada ejemplo que agrega es una pérdida más. Al final la pregunta deja de ser sobre la belleza y pasa a ser otra: ¿en qué punto tu dolor te impide apreciar el mundo?
 
-Si bien el sufrimiento no es algo cuantificable para este ejemplo vamos a suponer que si, pues perder dos dedos duele más que perder uno y punto. La cosa es, con cada caso que el hombre más ofuscado presenta ese sufrimiento va aumentando hasta que llega a un escenario aterrador un casi ridículo.
+La respuesta de Shallan no contradice al pesimista ni le dice que se equivoca. Encuentra belleza justo donde él dijo que ya no podía haberla: en el momento en que el dolor afloja. Es una respuesta idealista, de una niña. Una visión esperanzadora, de aguantar, de ver el vaso medio lleno.
 
-> [!aparte]
-> Qué pasaría si a un hombre se le dejara ciego, su lengua quemada, sus oídos sordos y todo su cuerpo quemado? Sería esa persona capaz de percibir la belleza?
+Hoid responde con «Ser humano es buscar la belleza».
 
-A mi enteneder esto plantea una segunda pregunta de igual importancia
-
-> [!aparte]
-> ¿En qué punto el sufrimiento te impide apreciar el mundo?
-
-No es el procposito de esta nota el dar una respueta desarrollada. Solo quería compartir esta preciosa fábula que de vez en cuando me sigue entreniendo, ojala te distraiga en angún momento repetitivo como a mi.
-
-Cómo decía en un principio, a veces cuando estoy teniendo un mal día recuerdo la fábula. Siempre que eso ocurre en mi cabeza repite la misma fráse, casi como un mantra. Lo considero mi ejercicio personal de gratitud.
-
-> [!aparte]
-> Este sufrimiento no me impide apreciar lo bello del mundo.
+Para mí ahí está el mensaje. La belleza no depende de cuántos sentidos te queden ni de cuánto hayas perdido. Es inherente a ser humano, y mientras vivas no te la pueden quitar del todo. Puede achicarse, esconderse detrás del dolor, quedar reducida a un respiro, pero sigue ahí.

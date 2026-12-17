@@ -25,7 +25,9 @@ const SECTIONS: { title: string; codes: IssueCode[] }[] = [
     title: 'Integridad del contenido',
     codes: [
       'invalid-frontmatter',
-      'invalid-mdx',
+      'invalid-markdown',
+      'callout-desconocido',
+      'embed-no-soportado',
       'invalid-tag',
       'duplicate-slug',
       'alias-collision',
@@ -44,7 +46,7 @@ const SECTIONS: { title: string; codes: IssueCode[] }[] = [
   },
   {
     title: 'Validaciones adicionales',
-    codes: ['self-link', 'missing-alt', 'markdown-internal-link', 'missing-summary'],
+    codes: ['self-link', 'missing-alt', 'markdown-internal-link', 'missing-summary', 'html-ignorado'],
   },
 ];
 

@@ -38,7 +38,7 @@ export interface Anotaciones {
   ultima: string | null;
 }
 
-/** Entrada de "Ahora" (content/ahora/<fecha>.mdx). */
+/** Entrada de "Ahora" (content/ahora/<fecha>.md). */
 export interface AhoraMeta {
   fecha: string; // ISO (YYYY-MM-DD); también es la URL: /ahora/<fecha>
   titulo?: string;
@@ -99,7 +99,10 @@ export interface Issue {
 
 export type IssueCode =
   | 'invalid-frontmatter'
-  | 'invalid-mdx'
+  | 'invalid-markdown'
+  | 'callout-desconocido'
+  | 'embed-no-soportado'
+  | 'html-ignorado'
   | 'invalid-tag'
   | 'duplicate-slug'
   | 'alias-collision'

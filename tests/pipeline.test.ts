@@ -9,7 +9,7 @@ import { splitWikiLinks } from '../src/lib/content/wikilinks';
 const tmpDirs: string[] = [];
 after(() => tmpDirs.forEach((dir) => fs.rmSync(dir, { recursive: true, force: true })));
 
-/** Crea un repo de contenido temporal: `{ 'notes/a.mdx': '...' }`. */
+/** Crea un repo de contenido temporal: `{ 'notes/a.md': '...' }`. */
 function fixture(files: Record<string, string>, overrides: Partial<PipelineOptions> = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'garden-'));
   tmpDirs.push(root);
@@ -66,9 +66,9 @@ describe('splitWikiLinks', () => {
 describe('runPipeline', () => {
   test('resuelve wikilinks por slug y alias, deduplica aristas y calcula backlinks', () => {
     const result = fixture({
-      'notes/a.mdx': doc('Uno [[b]], dos [[viejo-b|otra vez]] y [[c]].'),
-      'notes/b.mdx': doc('Vuelta a [[a]].', { aliases: '[viejo-b]' }),
-      'notes/c.mdx': doc('Sin salida.'),
+      'notes/a.md': doc('Uno [[b]], dos [[viejo-b|otra vez]] y [[c]].'),
+      'notes/b.md': doc('Vuelta a [[a]].', { aliases: '[viejo-b]' }),
+      'notes/c.md': doc('Sin salida.'),
     });
 
     assert.deepEqual(result.report.issues.filter((issue) => issue.severity === 'error'), []);
@@ -82,27 +82,27 @@ describe('runPipeline', () => {
   });
 
   test('un link roto es error y reporta archivo y línea reales', () => {
-    const result = fixture({ 'notes/a.mdx': doc('Primera línea.\n\nAcá [[no-existe]].') });
-    assert.deepEqual(result.report.brokenLinks, [{ from: 'a', target: 'no-existe', line: 12, file: 'content/notes/a.mdx' }]);
+    const result = fixture({ 'notes/a.md': doc('Primera línea.\n\nAcá [[no-existe]].') });
+    assert.deepEqual(result.report.brokenLinks, [{ from: 'a', target: 'no-existe', line: 12, file: 'content/notes/a.md' }]);
     assert.equal(result.report.summary.errors, 1);
   });
 
   test('el orden de lectura no produce falsos links rotos', () => {
-    const result = fixture({ 'a.mdx': doc('[[z]]'), 'z.mdx': doc('[[a]]') });
+    const result = fixture({ 'a.md': doc('[[z]]'), 'z.md': doc('[[a]]') });
     assert.equal(result.report.brokenLinks.length, 0);
   });
 
   test('descarta autorreferencias con warning', () => {
-    const result = fixture({ 'a.mdx': doc('Yo: [[a]].') });
+    const result = fixture({ 'a.md': doc('Yo: [[a]].') });
     assert.deepEqual(result.graph.edges, []);
     assert.ok(codes(result).includes('self-link'));
   });
 
   test('frontmatter inválido y tag fuera de lista son errores acumulados', () => {
     const result = fixture({
-      'a.mdx': doc('x', { type: 'ensayo' }),
-      'b.mdx': doc('x', { tags: '[programming]' }),
-      'c.mdx': '---\ntitle: [sin cerrar\n---\n',
+      'a.md': doc('x', { type: 'ensayo' }),
+      'b.md': doc('x', { tags: '[programming]' }),
+      'c.md': '---\ntitle: [sin cerrar\n---\n',
     });
     assert.deepEqual(
       result.report.issues.filter((issue) => issue.severity === 'error').map((issue) => issue.code),
@@ -112,25 +112,25 @@ describe('runPipeline', () => {
 
   test('los valores en inglés de type y status ya no son válidos', () => {
     const result = fixture({
-      'a.mdx': doc('x', { type: 'note' }),
-      'b.mdx': doc('x', { type: 'idea' }),
-      'c.mdx': doc('x', { status: 'evergreen' }),
-      'd.mdx': doc('x', { type: 'pizca', status: 'brote', updated: '2026-10-02' }),
+      'a.md': doc('x', { type: 'note' }),
+      'b.md': doc('x', { type: 'idea' }),
+      'c.md': doc('x', { status: 'evergreen' }),
+      'd.md': doc('x', { type: 'pizca', status: 'brote', updated: '2026-10-02' }),
     });
     assert.deepEqual(codes(result), ['invalid-frontmatter', 'invalid-frontmatter', 'invalid-frontmatter', 'isolated']);
   });
 
   test('reflexion y resena no son tags; el campo medium ya no existe', () => {
     const result = fixture({
-      'a.mdx': doc('x', { tags: '[reflexion]' }),
-      'b.mdx': doc('x', { tags: '[resena]' }),
-      'c.mdx': doc('x', { tags: '[literatura, software]' }),
-      'd.mdx': doc('x', { medium: 'libro' }),
+      'a.md': doc('x', { tags: '[reflexion]' }),
+      'b.md': doc('x', { tags: '[resena]' }),
+      'c.md': doc('x', { tags: '[literatura, software]' }),
+      'd.md': doc('x', { medium: 'libro' }),
     });
     const errors = result.report.issues.filter((issue) => issue.severity === 'error');
     assert.deepEqual(
       errors.map((issue) => `${issue.file} ${issue.code}`),
-      ['content/a.mdx invalid-tag', 'content/b.mdx invalid-tag', 'content/d.mdx invalid-frontmatter'],
+      ['content/a.md invalid-tag', 'content/b.md invalid-tag', 'content/d.md invalid-frontmatter'],
     );
     const c = result.contentIndex.find((entry) => entry.slug === 'c');
     assert.deepEqual(c?.tags, ['literatura', 'software']);
@@ -139,16 +139,16 @@ describe('runPipeline', () => {
 
   test('slugs duplicados y aliases que colisionan son errores', () => {
     const result = fixture({
-      'logs/a.mdx': doc('x'),
-      'notes/a.mdx': doc('x'),
-      'notes/b.mdx': doc('x', { aliases: '[a]' }),
+      'logs/a.md': doc('x'),
+      'notes/a.md': doc('x'),
+      'notes/b.md': doc('x', { aliases: '[a]' }),
     });
     assert.ok(codes(result).includes('duplicate-slug'));
     assert.ok(codes(result).includes('alias-collision'));
   });
 
   test('los drafts se excluyen en producción y quedan como links rotos', () => {
-    const files = { 'a.mdx': doc('[[b]]'), 'b.mdx': doc('x', { draft: 'true' }) };
+    const files = { 'a.md': doc('[[b]]'), 'b.md': doc('x', { draft: 'true' }) };
     assert.equal(fixture(files).report.summary.errors, 0);
     const production = fixture(files, { production: true });
     assert.deepEqual(production.contentIndex.map((d) => d.slug), ['a']);
@@ -156,12 +156,12 @@ describe('runPipeline', () => {
   });
 
   test('distingue notas aisladas de notas sin entrantes', () => {
-    const result = fixture({ 'a.mdx': doc('[[b]]'), 'b.mdx': doc('x'), 'c.mdx': doc('x') });
+    const result = fixture({ 'a.md': doc('[[b]]'), 'b.md': doc('x'), 'c.md': doc('x') });
     assert.deepEqual(result.report.orphans, { isolated: ['c'], noIncoming: ['a'] });
   });
 
   test('avisa imágenes sin alt, links internos en markdown y logs sin summary', () => {
-    const result = fixture({ 'a.mdx': doc('![](/x.png)\n\n[otra](/n/b)', { type: 'log' }) });
+    const result = fixture({ 'a.md': doc('![](/x.png)\n\n[otra](/n/b)', { type: 'log' }) });
     const found = codes(result);
     for (const code of ['missing-alt', 'missing-image', 'markdown-internal-link', 'missing-summary'] as const) {
       assert.ok(found.includes(code), `falta ${code}`);
@@ -170,18 +170,18 @@ describe('runPipeline', () => {
 
   test('reporte de madurez', () => {
     const result = fixture({
-      'viejo.mdx': doc('x', { created: '2026-01-01', updated: '2026-01-01' }),
-      'raro.mdx': doc('x', { status: 'arbol' }),
+      'viejo.md': doc('x', { created: '2026-01-01', updated: '2026-01-01' }),
+      'raro.md': doc('x', { status: 'arbol' }),
     });
     assert.deepEqual(result.report.maturity.staleSemillas, [{ slug: 'viejo', updated: '2026-01-01', days: 278 }]);
     assert.deepEqual(result.report.maturity.incoherent, [{ slug: 'raro', status: 'arbol' }]);
   });
 
-  test('cuenta <PorEscribir> y avisa si un árbol tiene secciones pendientes', () => {
+  test('cuenta [!por-escribir] y avisa si un árbol tiene secciones pendientes', () => {
     const result = fixture({
-      'a.mdx': doc('## Uno\n\n<PorEscribir />\n\n## Dos\n\n<PorEscribir>Falta el ejemplo.</PorEscribir>', { updated: '2026-10-03' }),
-      'b.mdx': doc('<PorEscribir />', { status: 'arbol', updated: '2026-10-02' }),
-      'c.mdx': doc('Completo.'),
+      'a.md': doc('## Uno\n\n> [!por-escribir]\n\n## Dos\n\n> [!Por-Escribir] Falta el ejemplo.', { updated: '2026-10-03' }),
+      'b.md': doc('> [!por-escribir]', { status: 'arbol', updated: '2026-10-02' }),
+      'c.md': doc('Completo.'),
     });
     assert.deepEqual(
       result.contentIndex.map((entry) => [entry.slug, entry.pendientes]),
@@ -192,22 +192,22 @@ describe('runPipeline', () => {
       { slug: 'b', count: 1, updated: '2026-10-02', days: 4 },
     ]);
     const arbol = result.report.issues.filter((issue) => issue.code === 'arbol-con-pendientes');
-    assert.deepEqual(arbol.map((issue) => [issue.severity, issue.file]), [['warning', 'content/b.mdx']]);
+    assert.deepEqual(arbol.map((issue) => [issue.severity, issue.file]), [['warning', 'content/b.md']]);
   });
 
-  test('valida las fechas de <Nota>, <Tachado> y <Agregado>', () => {
+  test('valida las fechas de [!nota], <del> y <ins>', () => {
     const range = { created: '2026-10-01', updated: '2026-10-10' };
     const result = fixture({
-      'a.mdx': doc(
+      'a.md': doc(
         [
           'Párrafo.',
-          '<Nota>Sin fecha.</Nota>',
-          '<Nota fecha="20-10-2026">Formato al revés.</Nota>',
-          '<Nota fecha="2026-02-30">No existe.</Nota>',
-          '<Nota fecha="2026-10-20">Posterior a updated.</Nota>',
-          '<Nota fecha="2026-09-01">Anterior a created.</Nota>',
-          '<Nota fecha="2026-10-05">Bien.</Nota>',
-          'Texto <Tachado>viejo</Tachado> <Agregado fecha={x}>nuevo</Agregado> y <Tachado fecha="2026-10-08">ok</Tachado>.',
+          '> [!nota]\n> Sin fecha.',
+          '> [!nota] 20-10-2026\n> Formato al revés.',
+          '> [!nota] 2026-02-30\n> No existe.',
+          '> [!nota] 2026-10-20\n> Posterior a updated.',
+          '> [!nota] 2026-09-01\n> Anterior a created.',
+          '> [!nota] 2026-10-05\n> Bien.',
+          'Texto <del>viejo</del> <ins datetime="x">nuevo</ins> y <del datetime="2026-10-08">ok</del>.',
         ].join('\n\n'),
         range,
       ),
@@ -216,32 +216,32 @@ describe('runPipeline', () => {
       result.report.issues.filter((issue) => issue.code !== 'isolated').map((issue) => [issue.severity, issue.code, issue.line]),
       [
         ['error', 'nota-sin-fecha', 12],
-        ['error', 'nota-fecha-invalida', 14],
-        ['error', 'nota-fecha-invalida', 16],
-        ['error', 'agregado-fecha-invalida', 24],
-        ['error', 'tachado-sin-fecha', 24],
-        ['warning', 'nota-posterior-a-updated', 18],
-        ['warning', 'nota-anterior-a-created', 20],
+        ['error', 'nota-fecha-invalida', 15],
+        ['error', 'nota-fecha-invalida', 18],
+        ['error', 'agregado-fecha-invalida', 30],
+        ['error', 'tachado-sin-fecha', 30],
+        ['warning', 'nota-posterior-a-updated', 21],
+        ['warning', 'nota-anterior-a-created', 24],
       ],
     );
-    // Cuentan todas las <Nota>; la última es la más reciente con fecha válida.
+    // Cuentan todas las notas; la última es la más reciente con fecha válida.
     assert.deepEqual(result.contentIndex[0]?.anotaciones, { total: 6, ultima: '2026-10-20' });
   });
 
   test('una anotación sin fecha corta el build de producción', () => {
-    const result = fixture({ 'a.mdx': doc('Hola <Tachado>chau</Tachado>.') }, { production: true });
+    const result = fixture({ 'a.md': doc('Hola <del>chau</del>.') }, { production: true });
     assert.equal(result.report.summary.errors, 1);
     assert.equal(result.report.issues[0]?.code, 'tachado-sin-fecha');
   });
 
   test('un documento sin notas tiene anotaciones vacías', () => {
-    const result = fixture({ 'a.mdx': doc('Texto ~~garabato~~ sin fecha.') });
+    const result = fixture({ 'a.md': doc('Texto ~~garabato~~ sin fecha.') });
     assert.deepEqual(result.contentIndex[0]?.anotaciones, { total: 0, ultima: null });
     assert.equal(result.report.summary.errors, 0);
   });
 
   test('genera ids de headings estables y sin acentos', () => {
-    const result = fixture({ 'a.mdx': doc('## Qué es\n\n### Qué es\n\n## Ver [[b|la otra]]'), 'b.mdx': doc('x') });
+    const result = fixture({ 'a.md': doc('## Qué es\n\n### Qué es\n\n## Ver [[b|la otra]]'), 'b.md': doc('x') });
     assert.deepEqual(result.contentIndex[0]?.headings, [
       { depth: 2, text: 'Qué es', id: 'que-es' },
       { depth: 3, text: 'Qué es', id: 'que-es-1' },
@@ -255,9 +255,9 @@ describe('Ahora', () => {
 
   test('no entra al grafo ni al índice, pero sus wikilinks generan backlinks con origen', () => {
     const result = fixture({
-      'notes/a.mdx': doc('Sola.'),
-      'ahora/2026-10-12.mdx': entrada('2026-10-12', 'Leyendo [[a]] y otra vez [[a]].', 'titulo: Octubre\n'),
-      'ahora/2026-09-01.mdx': entrada('2026-09-01', 'También [[a]].'),
+      'notes/a.md': doc('Sola.'),
+      'ahora/2026-10-12.md': entrada('2026-10-12', 'Leyendo [[a]] y otra vez [[a]].', 'titulo: Octubre\n'),
+      'ahora/2026-09-01.md': entrada('2026-09-01', 'También [[a]].'),
     });
     assert.deepEqual(result.graph.nodes.map((node) => node.id), ['a']);
     assert.deepEqual(result.graph.edges, []);
@@ -277,31 +277,31 @@ describe('Ahora', () => {
   });
 
   test('un wikilink roto desde "Ahora" falla en producción', () => {
-    const result = fixture({ 'ahora/2026-10-01.mdx': entrada('2026-10-01', 'Ver [[no-existe]].') }, { production: true });
+    const result = fixture({ 'ahora/2026-10-01.md': entrada('2026-10-01', 'Ver [[no-existe]].') }, { production: true });
     assert.deepEqual(result.report.brokenLinks, [
-      { from: 'ahora/2026-10-01', target: 'no-existe', line: 5, file: 'content/ahora/2026-10-01.mdx' },
+      { from: 'ahora/2026-10-01', target: 'no-existe', line: 5, file: 'content/ahora/2026-10-01.md' },
     ]);
     assert.equal(result.report.summary.errors, 1);
   });
 
   test('las entradas no se pueden enlazar con [[...]]', () => {
-    const result = fixture({ 'a.mdx': doc('Ver [[2026-10-01]].'), 'ahora/2026-10-01.mdx': entrada('2026-10-01', 'Hola.') });
+    const result = fixture({ 'a.md': doc('Ver [[2026-10-01]].'), 'ahora/2026-10-01.md': entrada('2026-10-01', 'Hola.') });
     assert.deepEqual(result.report.brokenLinks.map((link) => link.target), ['2026-10-01']);
   });
 
   test('schema propio, fechas duplicadas y drafts', () => {
     const files = {
-      'ahora/2026-10-01.mdx': entrada('2026-10-01', 'x', 'type: nota\n'),
-      'ahora/a.mdx': entrada('2026-10-02', 'x'),
-      'ahora/b.mdx': entrada('2026-10-02', 'x'),
-      'ahora/2026-10-03.mdx': entrada('2026-10-03', 'x', 'draft: true\n'),
+      'ahora/2026-10-01.md': entrada('2026-10-01', 'x', 'type: nota\n'),
+      'ahora/a.md': entrada('2026-10-02', 'x'),
+      'ahora/b.md': entrada('2026-10-02', 'x'),
+      'ahora/2026-10-03.md': entrada('2026-10-03', 'x', 'draft: true\n'),
     };
     const dev = fixture(files);
     assert.deepEqual(
       dev.report.issues.map((issue) => [issue.code, issue.file]),
       [
-        ['invalid-frontmatter', 'content/ahora/2026-10-01.mdx'],
-        ['duplicate-ahora', 'content/ahora/b.mdx'],
+        ['invalid-frontmatter', 'content/ahora/2026-10-01.md'],
+        ['duplicate-ahora', 'content/ahora/b.md'],
       ],
     );
     assert.deepEqual(dev.ahora.map((entry) => entry.fecha), ['2026-10-03', '2026-10-02']);
@@ -309,7 +309,7 @@ describe('Ahora', () => {
   });
 
   test('avisa si la última entrada tiene más de 60 días', () => {
-    const files = { 'ahora/2026-08-01.mdx': entrada('2026-08-01', 'x') };
+    const files = { 'ahora/2026-08-01.md': entrada('2026-08-01', 'x') };
     const stale = fixture(files, { today: '2026-10-06' });
     assert.deepEqual(stale.report.ahora, { entradas: 1, ultima: '2026-08-01', days: 66 });
     assert.deepEqual(
@@ -354,11 +354,11 @@ describe('localSubgraph', () => {
   test('incluye vecinos entrantes y salientes a la profundidad pedida', async () => {
     const { localSubgraph } = await import('../src/lib/content/graph');
     const result = fixture({
-      'a.mdx': doc('[[b]]'),
-      'b.mdx': doc('[[c]]'),
-      'c.mdx': doc('x'),
-      'd.mdx': doc('[[a]]'),
-      'e.mdx': doc('x'),
+      'a.md': doc('[[b]]'),
+      'b.md': doc('[[c]]'),
+      'c.md': doc('x'),
+      'd.md': doc('[[a]]'),
+      'e.md': doc('x'),
     });
     const ids = (depth: number) => localSubgraph(result.graph, 'a', depth).nodes.map((node) => node.id);
     assert.deepEqual(ids(1), ['a', 'b', 'd']);
@@ -376,7 +376,61 @@ describe('readingMinutes', () => {
   });
 
   test('se emite en el índice de contenido', () => {
-    const result = fixture({ 'a.mdx': doc(Array.from({ length: 450 }, () => 'palabra').join(' ')) });
+    const result = fixture({ 'a.md': doc(Array.from({ length: 450 }, () => 'palabra').join(' ')) });
     assert.equal(result.contentIndex[0]?.readingMinutes, 3);
+  });
+});
+
+describe('sintaxis de Obsidian en el pipeline', () => {
+  test('ignora carpetas y archivos con _ o . y extensiones que no son .md', () => {
+    const result = fixture({
+      'notes/a.md': doc('x'),
+      '_plantillas/nota.md': doc('{{title}}'),
+      '.obsidian/raro.md': 'basura',
+      '.trash/b.md': doc('x'),
+      'notes/viejo.mdx': doc('x'),
+    });
+    assert.deepEqual(result.contentIndex.map((entry) => entry.filePath), ['content/notes/a.md']);
+  });
+
+  test('un callout desconocido es un error con su línea; un blockquote común no', () => {
+    const result = fixture({ 'a.md': doc('> Cita sin callout.\n\n> [!porescribir]\n> typo') });
+    assert.deepEqual(
+      result.report.issues.filter((issue) => issue.code !== 'isolated').map((issue) => [issue.severity, issue.code, issue.line]),
+      [['error', 'callout-desconocido', 12]],
+    );
+  });
+
+  test('los comentarios %% no cuentan palabras ni enlaces y conservan las líneas', () => {
+    const result = fixture({
+      'a.md': doc('Uno dos. %% [[b]] oculto %% tres.\n\n%%\nvarias\n[[c]]\nlíneas\n%%\n\nAcá [[no-existe]].'),
+      'b.md': doc('x'),
+      'c.md': doc('x'),
+    });
+    assert.deepEqual(result.graph.edges, []);
+    assert.deepEqual(result.report.brokenLinks, [{ from: 'a', target: 'no-existe', line: 18, file: 'content/a.md' }]);
+    const a = result.contentIndex.find((entry) => entry.slug === 'a');
+    assert.equal(a?.readingMinutes, 1);
+  });
+
+  test('los wikilinks a headings enlazan al documento; [[#heading]] no es arista', () => {
+    const result = fixture({
+      'a.md': doc('Ver [[b#Una sección]], [[b#Otra|esto]], [[#Arriba]] y [[no-existe#x]].'),
+      'b.md': doc('## Una sección'),
+    });
+    assert.deepEqual(result.graph.edges, [{ source: 'a', target: 'b', weight: 2 }]);
+    assert.deepEqual(result.report.brokenLinks.map((link) => link.target), ['no-existe']);
+  });
+
+  test('embeds y HTML no soportado avisan', () => {
+    const result = fixture({ 'a.md': doc('![[foto.png]]\n\nTexto <span>raro</span>.') });
+    assert.deepEqual(
+      result.report.issues.filter((issue) => issue.code !== 'isolated').map((issue) => [issue.severity, issue.code]),
+      [
+        ['error', 'embed-no-soportado'],
+        ['warning', 'html-ignorado'],
+        ['warning', 'html-ignorado'],
+      ],
+    );
   });
 });

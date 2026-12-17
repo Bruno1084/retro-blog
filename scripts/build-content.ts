@@ -64,6 +64,11 @@ async function watch() {
 
   chokidarWatch([CONTENT_DIR, path.join(PUBLIC_DIR, 'images'), path.join(ROOT_DIR, 'src', 'lib', 'content', 'tags.ts')], {
     ignoreInitial: true,
+    // Obsidian escribe `.obsidian/workspace.json` a cada rato; lo que el pipeline ignora no dispara rebuilds.
+    ignored: (file) => {
+      const relative = path.relative(CONTENT_DIR, file);
+      return !relative.startsWith('..') && relative.split(path.sep).some((part) => part.startsWith('.') || part.startsWith('_'));
+    },
   }).on('all', rebuild);
   console.log('content: observando /content');
 }

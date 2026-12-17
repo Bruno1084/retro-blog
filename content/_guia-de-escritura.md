@@ -1,11 +1,21 @@
 # Guía rápida de escritura
 
-Machete para escribir en el jardín. Este archivo es `.md`, así que el pipeline lo ignora y no se publica.
+Machete para escribir en el jardín. Este archivo empieza con `_`, así que el pipeline lo ignora y no se publica (lo mismo vale para cualquier carpeta o archivo que empiece con `_` o `.`).
+
+Todo es Markdown plano: se puede escribir en Obsidian, VS Code o cualquier editor. Los elementos propios del sitio (apartes, notas, por escribir…) usan la sintaxis de *callouts* de Obsidian, así que en Obsidian se ven formateados mientras escribís.
+
+## Obsidian
+
+- Abrí la carpeta `content/` como bóveda ("Open folder as vault"). La configuración que crea Obsidian (`content/.obsidian/`) no se sube a git.
+- Plantillas: activá el plugin **Templates** (viene con Obsidian, no hay que instalar nada) y apuntá *Template folder location* a `_plantillas`. Hay una por tipo (`log`, `nota`, `pizca`, `ahora`) con el frontmatter y la fecha de hoy.
+- *Settings → Files and links*: dejá **Use [[Wikilinks]]** activado y *New link format* en **Shortest path when possible**.
+- **Renombrar un archivo publicado cambia su URL.** Obsidian actualiza los wikilinks solo, pero los enlaces externos se rompen: agregá el nombre anterior a `aliases`.
+- No pegues imágenes directamente: Obsidian guarda el archivo dentro de la bóveda y escribe `![[imagen.png]]`, que el sitio no publica (el build falla con un aviso). Ver *Markdown* más abajo.
 
 ## Archivo nuevo
 
 - Va en `content/logs/` o `content/notes/` (las carpetas son solo orden; el tipo sale del frontmatter).
-- Extensión `.mdx`. El nombre del archivo es el slug y la URL: `mi-texto.mdx` → `/n/mi-texto`.
+- Extensión `.md`. El nombre del archivo es el slug y la URL: `mi-texto.md` → `/n/mi-texto`.
 - Nombre en minúsculas y con guiones. Las tildes se quitan solas en la URL.
 
 ## Frontmatter
@@ -50,56 +60,65 @@ Un tema nuevo (por ejemplo `automatizacion`) se agrega a `src/lib/content/tags.t
 |---|---|
 | Otro texto del jardín | `[[nombre-del-archivo]]` |
 | Otro texto, con otro texto visible | `[[nombre-del-archivo\|lo que se lee]]` |
+| Una sección de otro texto | `[[nombre-del-archivo#Nombre del subtítulo]]` |
+| Una sección de este texto | `[[#Nombre del subtítulo]]` |
 | Página externa | `[texto](https://...)` |
 
 - Los wikilinks son la **única** forma de enlazar textos del jardín. Un link markdown a `/n/...` no entra al grafo.
-- Se escribe el nombre del archivo sin `.mdx`. Con o sin tildes funciona igual.
+- Se escribe el nombre del archivo sin `.md`. Con o sin tildes funciona igual. En Obsidian, `[[` autocompleta.
 - Un wikilink a algo que no existe rompe el build de producción.
 
-## Componentes
+## Elementos del manuscrito
 
-**Aparte**: digresión escrita junto con el texto.
+Son *callouts* de Obsidian: un bloque de cita (`>`) cuya primera línea es `[!tipo]`. El tipo no distingue mayúsculas. Lo que va después del tipo, en esa misma línea, es el título; las líneas siguientes con `>` son el cuerpo. Dejá una línea en blanco antes y después del bloque.
 
-```mdx
-<Aparte>
-Imagina que viajas al pasado...
-</Aparte>
+**Aparte**: digresión escrita junto con el texto. El título es opcional (si no hay, dice "Aparte").
+
+```md
+> [!aparte]
+> Imagina que viajas al pasado...
+
+> [!aparte] Un desvío
+> Imagina que viajas al pasado...
 ```
 
-**Cita** con autor y fuente (todos opcionales):
+**Cita** con autor, obra y url, separados por `|` (todos opcionales):
 
-```mdx
-<Cita autor="Nombre del autor" fuente="Título de la obra" url="https://...">
-Texto citado.
-</Cita>
+```md
+> [!cita] Brandon Sanderson | Palabras radiantes | https://...
+> Texto citado.
 ```
 
-**Nota**: anotación posterior, con fecha. Va **después** del párrafo que anota.
+**Nota**: anotación posterior. La fecha va en el título. Va **después** del párrafo que anota.
 
-```mdx
-<Nota fecha="2026-11-10">
-Releyendo esto, no estoy de acuerdo con lo que dije.
-</Nota>
+```md
+> [!nota] 2026-11-10
+> Releyendo esto, no estoy de acuerdo con lo que dije.
 ```
 
-**Tachado y Agregado**: cambio de idea dentro de un párrafo.
+**Por escribir**: sección planificada sin escribir. El mensaje es opcional.
 
-```mdx
-<Tachado fecha="2026-11-10">El libro demuestra</Tachado> <Agregado fecha="2026-11-10">El libro argumenta</Agregado> que...
+```md
+> [!por-escribir]
+
+> [!por-escribir] Falta el resumen de la parábola.
 ```
 
-**PorEscribir**: sección planificada sin escribir. El mensaje es opcional.
+**Tachado y Agregado**: cambio de idea dentro de un párrafo. Son etiquetas HTML estándar, así que Obsidian las muestra tachadas y subrayadas.
 
-```mdx
-<PorEscribir />
-<PorEscribir>Falta el resumen de la parábola.</PorEscribir>
+```md
+<del datetime="2026-11-10">El libro demuestra</del> <ins datetime="2026-11-10">El libro argumenta</ins> que...
 ```
+
+**Comentarios que no se publican**: `%% esto no se ve %%`, en una línea o en varias. Sirven para dejarte recordatorios en el texto (en lugar de `// pendiente`, que sí se publica).
 
 Reglas:
-- `Nota`, `Tachado` y `Agregado` necesitan `fecha="AAAA-MM-DD"`. Sin fecha, el build de producción falla.
+- Las notas y los `<del>`/`<ins>` necesitan fecha `AAAA-MM-DD`. Sin fecha, el build de producción falla.
 - Si la fecha es posterior a `updated`, el reporte avisa: actualizá `updated`.
 - Se tacha solo cuando cambia una idea. La ortografía se corrige sin dejar rastro.
 - `~~texto~~` tacha sin fecha, como garabato.
+- Un `> [!tipo]` que no es ninguno de los cuatro (por ejemplo `[!note]` o `[!porescribir]`) rompe el build: es casi siempre un error de tipeo.
+- Un `>` sin `[!tipo]` es una cita común.
 
 ## Markdown
 
@@ -109,21 +128,22 @@ Reglas:
 | Negrita, itálica | `**negrita**`, `*itálica*` |
 | Listas | `- item` o `1. item` |
 | Cita simple | `> texto` |
-| Imagen | `![descripción obligatoria](/images/nombre-del-archivo/foto.png)` (archivo en `public/images/nombre-del-archivo/`) |
+| Imagen | `![descripción obligatoria](/images/nombre-del-archivo/foto.png)` (archivo en `public/images/nombre-del-archivo/`). El `![[foto.png]]` de Obsidian no se publica. |
 | Nota al pie | `texto[^1]` y abajo `[^1]: la nota` |
 | Tabla | `\| a \| b \|` con `\|---\|---\|` debajo del encabezado |
 | Código | tres acentos graves y el lenguaje: `` ```ts `` |
 
-## Cosas que rompen el MDX
+## Qué no se publica
 
-- `<` pegado a una letra (`a <b`) se lee como un componente. Usá `a < b` o `&lt;`.
-- `{` abre código: `{algo}` falla o se reemplaza. Escribí `\{` para mostrar una llave.
-- Los comentarios HTML `<!-- -->` no funcionan. Para comentarios que no se publican: `{/* esto no se ve */}`.
-- `// texto` no es un comentario: se publica tal cual.
+- HTML que no sea `<del>`/`<ins>`: se descarta y el reporte avisa.
+- `![[...]]` (embeds de Obsidian): el build de producción falla.
+- `%% comentarios %%`.
+
+Ya no hay trampas de MDX: `{llaves}`, `a <b` y similares se escriben tal cual.
 
 ## Ahora
 
-Entradas tipo diario en `content/ahora/AAAA-MM-DD.mdx`. Sin tipo, estado ni tags. No entran al grafo y no se pueden enlazar, pero pueden enlazar a otros textos.
+Entradas tipo diario en `content/ahora/AAAA-MM-DD.md` (hay plantilla). Sin tipo, estado ni tags. No entran al grafo y no se pueden enlazar, pero pueden enlazar a otros textos.
 
 ```yaml
 ---

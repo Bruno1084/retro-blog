@@ -31,24 +31,23 @@ La premisa que el libro plantea es la siguiente: El mundo gira entorno a objetiv
 
 Pero que tal si ese no es el mejor camino? Que pasaría si el camino es tan largo o difuso que entre el punto A y C no hay nada? El libro lo ejemplifica con una situación poco común.
 
-<Aparte>
-Imagina que viajas al pasado 500 años y tu objetivo sea crear una computadora. Por donde empezarías? Pues necesitarías electricidad claramente, luego transistores y luego todos los componentes increíblemente complejos que componen una computadora moderna.
-¿Y que hay de los tubos de vacío?
-Si si, los tubos de vacío que Alan Turing utilizó para construir la primera computadora programable del mundo. 
-</Aparte>
+> [!aparte]
+> Imagina que viajas al pasado 500 años y tu objetivo sea crear una computadora. Por donde empezarías? Pues necesitarías electricidad claramente, luego transistores y luego todos los componentes increíblemente complejos que componen una computadora moderna.
+> ¿Y que hay de los tubos de vacío?
+> Si si, los tubos de vacío que Alan Turing utilizó para construir la primera computadora programable del mundo. 
 
 ## La receta de la grandeza
 
-<PorEscribir />
+> [!por-escribir]
 
 ## Los avances de la casualidad
 
-<PorEscribir />
+> [!por-escribir]
 
 ## ¿Aplica esto a tu vida?
 
-<PorEscribir />
+> [!por-escribir]
 
 ## No está traducido, mala suerte
 
-<PorEscribir />
+> [!por-escribir]

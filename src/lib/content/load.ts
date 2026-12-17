@@ -41,7 +41,7 @@ export function getDocMeta(slug: string): IndexedDoc | undefined {
   return getIndex().find((doc) => doc.slug === slug);
 }
 
-/** Cuerpo MDX del documento, sin frontmatter. */
+/** Cuerpo Markdown del documento, sin frontmatter. */
 export function getDocBody(doc: IndexedDoc): string {
   const raw = fs.readFileSync(path.join(ROOT_DIR, doc.filePath), 'utf8').replace(/\r\n?/g, '\n');
   const parsed = readDocument(raw, doc.filePath);
@@ -71,7 +71,7 @@ export function getAhoraEntry(fecha: string): AhoraEntry | undefined {
   return getAhora().find((entry) => entry.fecha === fecha);
 }
 
-/** Cuerpo MDX de una entrada de "Ahora", sin frontmatter. */
+/** Cuerpo Markdown de una entrada de "Ahora", sin frontmatter. */
 export function getAhoraBody(entry: AhoraEntry): string {
   const raw = fs.readFileSync(path.join(ROOT_DIR, entry.filePath), 'utf8').replace(/\r\n?/g, '\n');
   const parsed = readAhora(raw, entry.filePath);

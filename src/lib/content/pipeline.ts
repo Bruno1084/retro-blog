@@ -3,13 +3,13 @@ import path from 'node:path';
 import matter from 'gray-matter';
 import type { Root } from 'mdast';
 import remarkGfm from 'remark-gfm';
-import remarkMdx from 'remark-mdx';
 import remarkParse from 'remark-parse';
 import { unified } from 'unified';
 import { visit } from 'unist-util-visit';
 import { isAnotacion, validateAnotacion } from './anotaciones';
 import { AHORA_DIR, STALE_AHORA_DAYS, STALE_ARBOL_DAYS, STALE_SEMILLA_DAYS } from './config';
 import { remarkHeadingIds } from './headings';
+import { remarkObsidian, stripComments, type ObsidianProblem } from './obsidian';
 import { ahoraSchema, formatZodError, frontmatterSchema } from './schema';
 import { slugify } from './slug';
 import { TAGS, TAG_KEYS, isTag } from './tags';
@@ -183,11 +183,19 @@ export function runPipeline(options: PipelineOptions): Artifacts {
 // Fase A — Descubrimiento
 // ---------------------------------------------------------------------------
 
+/** Extensión de los documentos. Es Markdown plano para que Obsidian (u otro editor) los abra sin plugins. */
+export const CONTENT_EXT = '.md';
+
+/**
+ * Archivos de contenido. Se ignora todo lo que esté bajo una carpeta o archivo
+ * que empiece con `_` (guía, plantillas) o con `.` (`.obsidian`, `.trash`).
+ */
 export function discover(contentDir: string): string[] {
   if (!fs.existsSync(contentDir)) return [];
   return fs
     .readdirSync(contentDir, { recursive: true, encoding: 'utf8' })
-    .filter((file) => file.endsWith('.mdx'))
+    .filter((file) => file.endsWith(CONTENT_EXT))
+    .filter((file) => !file.split(/[\\/]/).some((part) => part.startsWith('_') || part.startsWith('.')))
     .map((file) => path.join(contentDir, file))
     .sort((a, b) => toPosix(a).localeCompare(toPosix(b), 'en'));
 }
@@ -245,7 +253,7 @@ export function readDocument(raw: string, filePath: string): SourceDoc | { error
 
   return {
     meta: {
-      slug: slugify(path.posix.basename(filePath, '.mdx')),
+      slug: slugify(path.posix.basename(filePath, path.posix.extname(filePath))),
       title: fm.title,
       type: fm.type,
       status: fm.status,
@@ -366,7 +374,7 @@ export interface Extraction {
   issues: Issue[];
 }
 
-/** Lo que necesita la extracción de un cuerpo MDX, sea un documento o una entrada de "Ahora". */
+/** Lo que necesita la extracción de un cuerpo Markdown, sea un documento o una entrada de "Ahora". */
 export interface BodySource {
   filePath: string;
   body: string;
@@ -403,21 +411,24 @@ export function extractBody(source: BodySource, options: Pick<PipelineOptions, '
   let pendientes = 0;
   const toLine = (line: number | undefined) => (line === undefined ? undefined : line + source.bodyLineOffset);
 
+  const problems: ObsidianProblem[] = [];
   const processor = unified()
     .use(remarkParse)
     .use(remarkGfm)
-    .use(remarkMdx)
+    .use(remarkObsidian, { collect: problems })
     .use(remarkHeadingIds, { collect: headings })
     .use(remarkWikiLinks, { mode: 'extract', collect: links });
 
   let tree: Root;
   try {
-    tree = processor.runSync(processor.parse(source.body)) as Root;
+    tree = processor.runSync(processor.parse(stripComments(source.body))) as Root;
   } catch (cause) {
     const place = (cause as { line?: number }).line;
-    issues.push(error('invalid-mdx', `MDX inválido: ${(cause as Error).message}`, filePath, toLine(place)));
+    issues.push(error('invalid-markdown', `Markdown ilegible: ${(cause as Error).message}`, filePath, toLine(place)));
     return { links, headings, words, pendientes, anotaciones, issues };
   }
+
+  for (const problem of problems) issues.push(error(problem.code, problem.message, filePath, toLine(problem.line)));
 
   for (const link of links) link.line = toLine(link.line) ?? link.line;
 
@@ -439,6 +450,23 @@ export function extractBody(source: BodySource, options: Pick<PipelineOptions, '
 
     if (node.type === 'text' || node.type === 'inlineCode' || node.type === 'code') {
       words += node.value.split(/\s+/).filter(Boolean).length;
+    }
+
+    if (node.type === 'text' && node.value.includes('![[')) {
+      issues.push(
+        error('embed-no-soportado', 'los embeds de Obsidian (![[…]]) no se publican; usar ![texto](/images/…) o [[wikilink]]', filePath, line),
+      );
+    }
+
+    if (node.type === 'html') {
+      issues.push(
+        warning(
+          'html-ignorado',
+          `HTML no soportado, no se publica: ${node.value.trim().slice(0, 40)} (solo <del>/<ins> con datetime)`,
+          filePath,
+          line,
+        ),
+      );
     }
 
     if (node.type !== 'mdxJsxFlowElement' && node.type !== 'mdxJsxTextElement') return;

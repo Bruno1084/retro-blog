@@ -27,10 +27,11 @@ export function Cita({ autor, fuente, url, children }: { autor?: string; fuente?
   );
 }
 
-export function Aparte({ children }: { children: ReactNode }) {
+/** Digresión. `titulo` sale de `> [!aparte] Título`; sin él, la etiqueta es "Aparte". */
+export function Aparte({ titulo, children }: { titulo?: string; children?: ReactNode }) {
   return (
     <aside className={styles.aparte}>
-      <span className={styles.aparteLabel}>Aparte</span>
+      <span className={styles.aparteLabel}>{titulo ?? 'Aparte'}</span>
       {children}
     </aside>
   );

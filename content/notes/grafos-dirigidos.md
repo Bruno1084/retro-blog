@@ -23,9 +23,8 @@ for (const { source, target } of edges) {
 }
 ```
 
-<Aparte>
-Por eso el pipeline recolecta todos los documentos antes de resolver un solo enlace: si resolviera mientras lee, un enlace a un archivo que todavía no leyó parecería roto.
-</Aparte>
+> [!aparte]
+> Por eso el pipeline recolecta todos los documentos antes de resolver un solo enlace: si resolviera mientras lee, un enlace a un archivo que todavía no leyó parecería roto.
 
 ## Qué mide el grado
 
